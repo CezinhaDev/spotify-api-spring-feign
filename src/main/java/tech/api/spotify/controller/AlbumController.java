@@ -1,5 +1,6 @@
 package tech.api.spotify.controller;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,11 +19,17 @@ public class AlbumController {
 
     private final AuthSpotifyClient authSpotifyClient;
     private final AlbumSpotifyClient albumSpotifyClient;
+    private final String spotifyClientId;
+    private final String spotifyClientSecret;
 
     public AlbumController(AuthSpotifyClient authSpotifyClient,
-            AlbumSpotifyClient albumSpotifyClient) {
+            AlbumSpotifyClient albumSpotifyClient,
+            @Value("${SPOTIFY_CLIENT_ID}") String spotifyClientId,
+            @Value("${SPOTIFY_CLIENT_SECRET}") String spotifyClientSecret) {
         this.authSpotifyClient = authSpotifyClient;
         this.albumSpotifyClient = albumSpotifyClient;
+        this.spotifyClientId = spotifyClientId;
+        this.spotifyClientSecret = spotifyClientSecret;
     }
 
     @GetMapping("/albums")
@@ -30,8 +37,8 @@ public class AlbumController {
 
         var request = new LoginRequest(
                 "client_credentials",
-                "7ab6bbc3a95344bab25a95f8fc67861a",
-                "91d7c8447b0e41389a359c39d460eb54");
+                spotifyClientId,
+                spotifyClientSecret);
         var token = authSpotifyClient.login(request).getAccessToken();
 
         var response = albumSpotifyClient.getReleases("Bearer " + token);
